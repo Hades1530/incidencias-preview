@@ -29,3 +29,16 @@ Se incluyen 14 reportes de ejemplo. Las fotos de demostración corresponden a un
 El panel administrador permite filtrar, paginar, actualizar prioridades/estados, administrar usuarios y descargar un archivo `.xlsx` real de los resultados filtrados. El Excel contiene el nombre de la foto y no incrusta la imagen. Las contraseñas y las sesiones son simuladas y no deben utilizarse con información real.
 
 La hoja `assets/css/app.css` es la misma de la aplicación de producción, sin modificaciones. Esta carpeta incluye `robots.txt` de bloqueo y metadatos de no indexación para evitar que la vista previa sea descubierta en buscadores.
+
+## Activar GitHub Pages (una sola vez)
+
+1. Entra al repositorio en GitHub → **Settings → Pages**.
+2. En *Source* elige **GitHub Actions** y guarda.
+3. Ve a la pestaña **Actions**, abre el workflow *Publicar vista previa* (si falló antes de activar Pages, pulsa **Re-run jobs**) → **Run workflow**.
+4. La URL queda publicada en *Settings → Pages*, con el formato `https://hades1530.github.io/incidencias-preview/`.
+
+> **Nota:** en repositorios **privados**, GitHub Pages requiere plan **GitHub Pro/Team/Enterprise**. Si tu cuenta es gratuita, cambia la visibilidad de *este* repositorio (solo la vista previa, con datos simulados) a **público** en *Settings → General → Change visibility*. El código real y la base de datos están en el repositorio privado `incidencias-app`.
+
+## Editar desde cualquier lugar
+
+Pulsa `.` en el repositorio en GitHub (o usa `github.dev/incidencias-preview`) para editarlo en línea. Cada commit a `main` republica la página automáticamente.
