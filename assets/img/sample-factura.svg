@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1030" viewBox="0 0 760 1030" role="img" aria-labelledby="titulo desc">
+  <title id="titulo">Factura ficticia de demostración FE-48291</title>
+  <desc id="desc">Documento de prueba sin validez comercial ni tributaria. Muestra los datos de una entrega en Bogotá.</desc>
+  <rect width="760" height="1030" fill="#ffffff"/>
+  <path d="M0 0h760v175H0z" fill="#111827"/>
+  <g fill="none" stroke="#A5B4FC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M57 47 84 32l27 15v30l-27 15-27-15Z"/><path d="m57 47 27 15 27-15M84 62v30"/></g>
+  <text x="130" y="63" fill="#ffffff" font-family="Arial, sans-serif" font-size="26" font-weight="700">SUMINISTROS ANDINA</text>
+  <text x="130" y="91" fill="#C7D2FE" font-family="Arial, sans-serif" font-size="14">NIT 900.123.456-7 · Bogotá D.C.</text>
+  <text x="590" y="60" fill="#ffffff" text-anchor="end" font-family="Arial, sans-serif" font-size="28" font-weight="700">FACTURA</text>
+  <text x="590" y="93" fill="#A5B4FC" text-anchor="end" font-family="monospace" font-size="22">FE-48291</text>
+  <rect x="52" y="142" width="210" height="34" rx="17" fill="#6366F1"/>
+  <text x="157" y="164" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="13" font-weight="700">DOCUMENTO DE PRUEBA</text>
+  <g font-family="Arial, sans-serif" font-size="14" fill="#374151">
+    <text x="52" y="229" font-weight="700" fill="#111827">DATOS DEL CLIENTE</text>
+    <text x="52" y="260">Comercializadora Andina S.A.S.</text>
+    <text x="52" y="284">Calle 93 No. 15-32, Bogotá D.C.</text>
+    <text x="52" y="308">NIT 901.456.789-3</text>
+    <text x="510" y="229" font-weight="700" fill="#111827">DATOS DE EMISIÓN</text>
+    <text x="510" y="260">28 de diciembre de 2026</text>
+    <text x="510" y="284">Centro de distribución Bogotá</text>
+    <text x="510" y="308">Vence: 27/01/2027</text>
+  </g>
+  <rect x="52" y="350" width="656" height="54" fill="#F1F5F9"/>
+  <g fill="#64748B" font-family="Arial, sans-serif" font-size="11" font-weight="700"><text x="69" y="381">DESCRIPCIÓN</text><text x="445" y="381">CANTIDAD</text><text x="556" y="381" text-anchor="end">VALOR</text></g>
+  <g fill="#334155" font-family="Arial, sans-serif" font-size="14"><text x="69" y="430">Caja de empaques · Lote 2604</text><text x="469" y="430">12</text><text x="690" y="430" text-anchor="end">$ 1.080.000</text><text x="69" y="477">Insumos para despacho</text><text x="469" y="477">6</text><text x="690" y="477" text-anchor="end">$ 240.000</text><text x="69" y="524">Elementos de protección</text><text x="469" y="524">4</text><text x="690" y="524" text-anchor="end">$ 320.000</text></g>
+  <g stroke="#E2E8F0"><path d="M52 456h656M52 503h656M52 550h656"/></g>
+  <g font-family="Arial, sans-serif" font-size="14" fill="#64748B"><text x="470" y="602">Subtotal</text><text x="470" y="634">IVA</text><text x="470" y="666">Transporte</text></g>
+  <g font-family="Arial, sans-serif" font-size="14" fill="#334155" text-anchor="end"><text x="690" y="602">$ 1.640.000</text><text x="690" y="634">$ 60.000</text><text x="690" y="666">$ 80.000</text></g>
+  <path d="M52 695h656" stroke="#6366F1" stroke-width="2"/>
+  <text x="470" y="735" fill="#111827" font-family="Arial, sans-serif" font-size="17" font-weight="700">TOTAL</text>
+  <text x="690" y="735" text-anchor="end" fill="#111827" font-family="Arial, sans-serif" font-size="25" font-weight="700">$ 1.780.000</text>
+  <g font-family="Arial, sans-serif" font-size="14" fill="#334155"><text x="52" y="790" font-weight="700">DATOS DE ENTREGA</text><text x="52" y="819">Conductor: Carlos Pérez</text><text x="52" y="845">Vehículo: ABC123</text><text x="52" y="871">Cliente: Comercializadora Andina S.A.S.</text><text x="52" y="897">Recibido por: ____________________</text></g>
+  <path d="M52 943h656" stroke="#CBD5E1"/>
+  <text x="380" y="975" text-anchor="middle" fill="#64748B" font-family="Arial, sans-serif" font-size="11">Documento ficticio de demostración · Sin validez comercial ni tributaria</text>
+  <text x="380" y="997" text-anchor="middle" fill="#64748B" font-family="Arial, sans-serif" font-size="11">Incidencias · Entregas y Ventas</text>
+</svg>
