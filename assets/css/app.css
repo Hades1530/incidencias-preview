@@ -383,6 +383,18 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .88rem; min-width
 .actions { display: flex; gap: .35rem; flex-wrap: wrap; }
 .actions form { display: inline; }
 
+/* ---------------- Logo de la empresa ---------------- */
+.brand .brand-logo { height: 24px; width: auto; display: block; flex: none; }
+.brand .brand-sub { font-size: .82rem; font-weight: 600; color: rgba(255, 255, 255, .82); padding-left: .6rem; border-left: 1px solid rgba(255, 255, 255, .3); line-height: 1; }
+.auth-card .brand { margin-bottom: 1.1rem; }
+.brand .brand-logo-lg { height: 62px; }
+@media (min-width: 1024px) {
+  .sidebar .brand { flex-direction: column; align-items: flex-start; gap: .75rem; padding-bottom: 1rem; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+  .sidebar .brand .brand-logo { height: 34px; }
+  .sidebar .brand .brand-sub { padding-left: 0; border-left: 0; font-size: .8rem; color: rgba(255, 255, 255, .75); }
+}
+@media (max-width: 420px) { .brand .brand-sub { display: none; } }
+
 /* Ajustes del tema azul: texto claro sobre barras de marca */
 .topbar .btn-ghost { color: rgba(255, 255, 255, .82); }
 .topbar .btn-ghost:hover { color: #fff; background: rgba(255, 255, 255, .12); }
