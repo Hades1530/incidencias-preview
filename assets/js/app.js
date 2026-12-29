@@ -611,24 +611,42 @@
   // Exportación real a XLSX: ZIP almacenado + CRC32 + XML Open XML.
   // No se incluyen imágenes: se exporta el nombre del archivo.
   // -------------------------------------------------------------------------
-  function downloadExcel() {
+  async function downloadExcel() {
     const rows = filteredIncidents();
     if (!rows.length) { toast('No hay resultados para exportar. Ajusta los filtros.', 'error'); return; }
     try {
       const headers = ['Radicado', 'Fecha/hora', 'ID sesión', 'Correo', 'Número factura', 'Conductor', 'Cliente', 'Vendedor', 'Placa', 'Novedad', 'Prioridad', 'Estado', 'Ver foto'];
       const users = getUsers();
       const data = rows.map(item => [item.radicado, formatDate(item.createdAt), item.sessionId, users.find(user => user.id === item.userId)?.email || item.userEmail, item.invoice, item.conductor, item.client, item.seller, item.plate, item.novelty, PRIORITY_LABELS[item.priority] || item.priority, STATUS_LABELS[item.status] || item.status, 'Abrir foto']);
-      const photoRows = data.map((row, index) => (rows[index].photoName ? index + 2 : null)).filter(Boolean);
+      // En la vista previa no hay servidor: las fotos que subiste se incrustan en el Excel;
+      // las incidencias de demostración enlazan a la factura de muestra.
+      const photos = rows.map((item, i) => (item.photo ? { row: i + 2, src: item.photo } : null)).filter(Boolean);
+      const embeds = [];
+      for (const p of photos.filter(p => /^data:image\//.test(p.src))) { const t = await xlsxThumb(p.src); if (t) embeds.push({ ...p, ...t }); }
+      const linkRows = photos.filter(p => !/^data:image\//.test(p.src)).map(p => p.row);
+      const embedRows = embeds.map(e => e.row);
       const photoUrl = new URL('assets/img/factura-demo.jpg', location.href).href;
-      const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:M${data.length + 1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/><cols><col min="1" max="2" width="25" customWidth="1"/><col min="3" max="4" width="27" customWidth="1"/><col min="5" max="5" width="18" customWidth="1"/><col min="6" max="9" width="28" customWidth="1"/><col min="10" max="10" width="65" customWidth="1"/><col min="11" max="12" width="22" customWidth="1"/><col min="13" max="13" width="16" customWidth="1"/></cols><sheetData>${[headers, ...data].map((row, index) => `<row r="${index + 1}">${row.map((value, column) => `<c r="${columnName(column)}${index + 1}" t="inlineStr" s="${index === 0 ? 1 : column === 9 ? 2 : (column === 12 && photoRows.includes(index + 1) ? 3 : 0)}"><is><t xml:space="preserve">${xmlEscape(spreadsheetSafe(value))}</t></is></c>`).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:M${data.length + 1}"/>${photoRows.length ? '<hyperlinks>' + photoRows.map((excelRow, i) => `<hyperlink ref="M${excelRow}" r:id="rId${i + 1}"/>`).join('') + '</hyperlinks>' : ''}<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/></worksheet>`;
-      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
+      const drawingRid = linkRows.length + 1;
+      const COLS = '<cols><col min="1" max="2" width="25" customWidth="1"/><col min="3" max="4" width="27" customWidth="1"/><col min="5" max="5" width="18" customWidth="1"/><col min="6" max="9" width="28" customWidth="1"/><col min="10" max="10" width="65" customWidth="1"/><col min="11" max="12" width="22" customWidth="1"/><col min="13" max="13" width="20" customWidth="1"/></cols>';
+      const xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><dimension ref="A1:M${data.length + 1}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="18"/>${COLS}<sheetData>${[headers, ...data].map((row, index) => { const excelRow = index + 1; const embed = embeds.find(e => e.row === excelRow); return `<row r="${excelRow}"${embed ? ` ht="${Math.ceil(embed.h * 0.75) + 8}" customHeight="1"` : ''}>${row.map((value, column) => `<c r="${columnName(column)}${excelRow}" t="inlineStr" s="${index === 0 ? 1 : column === 9 ? 2 : (column === 12 && linkRows.includes(excelRow) ? 3 : 0)}"><is><t xml:space="preserve">${xmlEscape(spreadsheetSafe(value))}</t></is></c>`).join('')}</row>`; }).join('')}</sheetData><autoFilter ref="A1:M${data.length + 1}"/>${linkRows.length ? '<hyperlinks>' + linkRows.map((r, i) => `<hyperlink ref="M${r}" r:id="rId${i + 1}"/>`).join('') + '</hyperlinks>' : ''}<pageMargins left="0.3" right="0.3" top="0.5" bottom="0.5" header="0.3" footer="0.3"/>${embeds.length ? `<drawing r:id="rId${drawingRid}"/>` : ''}</worksheet>`;
+      const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>' + (embeds.length ? '<Default Extension="jpeg" ContentType="image/jpeg"/><Override PartName="/xl/drawings/drawing1.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>' : '') + '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>';
       const rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
       const workbook = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView xWindow="0" yWindow="0" windowWidth="22000" windowHeight="12000"/></bookViews><sheets><sheet name="Incidencias" sheetId="1" r:id="rId1"/></sheets></workbook>';
       const workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
       const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="10"/><color rgb="FF111827"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><u/><sz val="10"/><color rgb="FF0008CF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0008CF"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="center"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="0"/><tableStyles count="0" defaultTableStyle="TableStyleMedium2" defaultPivotStyle="PivotStyleLight16"/></styleSheet>';
       const files = [['[Content_Types].xml', contentTypes], ['_rels/.rels', rels], ['xl/workbook.xml', workbook], ['xl/_rels/workbook.xml.rels', workbookRels], ['xl/worksheets/sheet1.xml', xml], ['xl/styles.xml', styles]];
-      if (photoRows.length) {
-        files.push(['xl/worksheets/_rels/sheet1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${photoRows.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEscape(photoUrl)}" TargetMode="External"/>`).join('')}</Relationships>`]);
+      if (linkRows.length || embeds.length) {
+        let sheetRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">';
+        linkRows.forEach((_, i) => { sheetRels += `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xmlEscape(photoUrl)}" TargetMode="External"/>`; });
+        if (embeds.length) { sheetRels += `<Relationship Id="rId${drawingRid}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/>`; }
+        files.push(['xl/worksheets/_rels/sheet1.xml.rels', sheetRels + '</Relationships>']);
+      }
+      if (embeds.length) {
+        const off = 38100;
+        const drawings = embeds.map((e, i) => { const cx = e.w * 9525, cy = e.h * 9525; return `<xdr:oneCellAnchor><xdr:from><xdr:col>12</xdr:col><xdr:colOff>${off}</xdr:colOff><xdr:row>${e.row - 1}</xdr:row><xdr:rowOff>${off}</xdr:rowOff></xdr:from><xdr:ext cx="${cx}" cy="${cy}"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="${i + 2}" name="Foto ${i + 1}"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId${i + 1}"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>`; }).join('');
+        files.push(['xl/drawings/drawing1.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${drawings}</xdr:wsDr>`]);
+        files.push(['xl/drawings/_rels/drawing1.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${embeds.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/foto${i + 1}.jpeg"/>`).join('')}</Relationships>`]);
+        embeds.forEach((e, i) => files.push([`xl/media/foto${i + 1}.jpeg`, Uint8Array.from(atob(e.b64), c => c.charCodeAt(0))]));
       }
       const blob = new Blob([createZip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
       const url = URL.createObjectURL(blob);
@@ -642,6 +660,26 @@
       toast(`Exportación lista: ${rows.length} incidencias filtradas.`, 'success');
     } catch (_) { toast('No se pudo generar el archivo Excel. Inténtalo nuevamente.', 'error'); }
   }
+
+  /** Miniatura JPEG (máx. 200 px) para incrustar en el Excel. */
+  function xlsxThumb(src) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const k = Math.min(1, 200 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+          const w = Math.max(1, Math.round((img.naturalWidth || 1) * k));
+          const h = Math.max(1, Math.round((img.naturalHeight || 1) * k));
+          const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+          resolve({ b64: canvas.toDataURL('image/jpeg', 0.82).split(',')[1], w, h });
+        } catch (_) { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
   const columnName = index => String.fromCharCode(65 + index);
   const xmlEscape = value => String(value).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[char]));
   const spreadsheetSafe = value => /^[=+@-]/.test(String(value)) ? "'" + String(value) : String(value);

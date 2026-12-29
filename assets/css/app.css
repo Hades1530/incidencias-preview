@@ -379,6 +379,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .88rem; min-width
 .modal.lightbox .backdrop { z-index: 0; }
 .modal.lightbox > img { position: relative; z-index: 1; }
 .modal.lightbox > .close { position: absolute; z-index: 2; }
+/* La foto ampliada siempre cabe en la pantalla (incluye márgenes del visor) */
+.lightbox img, .modal.lightbox > img { max-width: calc(100vw - 2rem); max-height: calc(100vh - 2rem); object-fit: contain; }
 .lightbox .close { position: absolute; top: 1rem; right: 1rem; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: .4rem .7rem; cursor: pointer; }
 
 .back-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .85rem; margin-bottom: .75rem; text-decoration: none; }
