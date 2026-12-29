@@ -375,6 +375,10 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .88rem; min-width
 .lightbox { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .92); display: grid; place-items: center; cursor: zoom-out; }
 .lightbox[hidden] { display: none; }
 .lightbox img { max-width: 96vw; max-height: 94vh; border-radius: 6px; }
+/* Visor de foto: la capa oscura no debe tapar ni desenfocar la imagen */
+.modal.lightbox .backdrop { z-index: 0; }
+.modal.lightbox > img { position: relative; z-index: 1; }
+.modal.lightbox > .close { position: absolute; z-index: 2; }
 .lightbox .close { position: absolute; top: 1rem; right: 1rem; background: var(--surface); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: .4rem .7rem; cursor: pointer; }
 
 .back-link { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .85rem; margin-bottom: .75rem; text-decoration: none; }
